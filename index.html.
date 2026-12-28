@@ -1,0 +1,477 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MiniCEO 2.0</title>
+<style>
+*{box-sizing:border-box}
+:root{
+--bg:#0b1020;
+--card:#171e32;
+--text:#f5f7ff;
+--muted:#98a3bb;
+--accent:#8275ff;
+}
+body.light{
+--bg:#eef1f8;
+--card:#ffffff;
+--text:#182039;
+--muted:#65718a;
+}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+header{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:20px;
+}
+.logo{
+font-size:26px;
+font-weight:900;
+letter-spacing:-1px;
+}
+.logo span{color:var(--accent)}
+button,input,select{font:inherit}
+button{
+border:0;
+border-radius:12px;
+padding:12px;
+background:var(--accent);
+color:white;
+cursor:pointer;
+font-weight:600;
+}
+header button{padding:9px;margin-left:4px}
+main{
+max-width:750px;
+margin:auto;
+padding:0 16px 120px;
+}
+.page{display:none}
+.page.active{display:block;animation:appear .2s}
+@keyframes appear{
+from{opacity:.4;transform:translateY(5px)}
+to{opacity:1;transform:translateY(0)}
+}
+.card{
+background:var(--card);
+padding:18px;
+border-radius:20px;
+margin-bottom:14px;
+}
+.hero{
+background:linear-gradient(135deg,#5145d9,#8a65f5);
+color:white;
+padding:24px;
+border-radius:24px;
+margin-bottom:16px;
+}
+.hero h1{font-size:36px;margin:10px 0}
+.grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+small,p{color:var(--muted)}
+.hero p{color:#e5dfff}
+h2{font-size:23px}
+h3{margin:0 0 14px}
+input,select{
+width:100%;
+padding:14px;
+margin:6px 0;
+background:var(--bg);
+color:var(--text);
+border:1px solid #77777744;
+border-radius:12px;
+}
+.full{width:100%;margin-top:10px}
+.bottom-nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+background:var(--card);
+border-top:1px solid #77777733;
+padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+z-index:100;
+}
+.nav-btn{
+flex:1;
+background:transparent;
+color:var(--muted);
+font-size:10px;
+padding:8px 0;
+}
+.nav-btn span{
+display:block;
+font-size:23px;
+margin-bottom:4px;
+}
+.nav-btn.active{color:var(--accent)}
+.bar{
+height:14px;
+border-radius:10px;
+background:var(--bg);
+overflow:hidden;
+margin:10px 0 20px;
+}
+.fill{
+height:100%;
+border-radius:10px;
+transition:width .3s;
+}
+.green{background:#34d399}
+.red{background:#fb7185}
+.purple{background:#8275ff}
+.item{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+padding:14px 0;
+border-bottom:1px solid #77777733;
+overflow-wrap:anywhere;
+}
+.item:last-child{border-bottom:0}
+.item button{padding:8px;font-size:12px}
+.positive{color:#34d399}
+.negative{color:#fb7185}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Mini<span>CEO</span> <small>2.0</small></div>
+<div>
+<button onclick="toggleTheme()">☀️</button>
+<button onclick="toggleLang()" id="lang">EN</button>
+</div>
+</header>
+
+<main id="pages">
+
+<section class="page active" id="home">
+<h2 data-es="Mi negocio" data-en="My business">Mi negocio</h2>
+<div class="hero">
+<div data-es="Ganancia total" data-en="Total profit">Ganancia total</div>
+<h1 id="profit">$0.00</h1>
+<p data-es="Tu futuro empieza hoy 🚀" data-en="Your future starts today 🚀">Tu futuro empieza hoy 🚀</p>
+</div>
+
+<div class="grid">
+<div class="card">
+<small data-es="Ventas" data-en="Sales">Ventas</small>
+<h3 class="positive" id="totalSales">$0</h3>
+</div>
+<div class="card">
+<small data-es="Gastos" data-en="Expenses">Gastos</small>
+<h3 class="negative" id="totalExpenses">$0</h3>
+</div>
+<div class="card">
+<small data-es="Productos" data-en="Products">Productos</small>
+<h3 id="totalProducts">0</h3>
+</div>
+<div class="card">
+<small data-es="Unidades" data-en="Units">Unidades</small>
+<h3 id="totalUnits">0</h3>
+</div>
+</div>
+
+<div class="card">
+<h3 data-es="📊 Rendimiento" data-en="📊 Performance">📊 Rendimiento</h3>
+<small data-es="Ventas" data-en="Sales">Ventas</small>
+<div class="bar"><div id="salesBar" class="fill green"></div></div>
+<small data-es="Gastos" data-en="Expenses">Gastos</small>
+<div class="bar"><div id="expensesBar" class="fill red"></div></div>
+</div>
+
+<div class="card">
+<h3 data-es="🎯 Mi meta de ganancias" data-en="🎯 My profit goal">🎯 Mi meta de ganancias</h3>
+<input id="goalInput" type="number" min="1" placeholder="1000">
+<button class="full" onclick="saveGoal()" data-es="Guardar meta" data-en="Save goal">Guardar meta</button>
+<p id="goalText"></p>
+<div class="bar"><div id="goalBar" class="fill purple"></div></div>
+</div>
+</section>
+
+<section class="page" id="sales">
+<h2 data-es="💰 Ventas" data-en="💰 Sales">💰 Ventas</h2>
+<div class="card">
+<h3 data-es="Registrar venta" data-en="Register sale">Registrar venta</h3>
+<input id="saleName" data-pes="Descripción" data-pen="Description" placeholder="Descripción">
+<select id="saleProduct"></select>
+<input id="saleQty" type="number" min="1" value="1">
+<input id="saleAmount" type="number" min="0.01" step="0.01" data-pes="Precio por unidad" data-pen="Price per unit" placeholder="Precio por unidad">
+<button class="full" onclick="addSale()" data-es="Registrar venta" data-en="Register sale">Registrar venta</button>
+</div>
+<div class="card" id="salesList"></div>
+</section>
+
+<section class="page" id="stock">
+<h2 data-es="📦 Inventario" data-en="📦 Inventory">📦 Inventario</h2>
+<div class="card">
+<input id="productName" data-pes="Nombre del producto" data-pen="Product name" placeholder="Nombre del producto">
+<input id="productQty" type="number" min="1" data-pes="Cantidad" data-pen="Quantity" placeholder="Cantidad">
+<button class="full" onclick="addProduct()" data-es="Añadir producto" data-en="Add product">Añadir producto</button>
+</div>
+<div class="card" id="stockList"></div>
+</section>
+
+<section class="page" id="expenses">
+<h2 data-es="💸 Gastos" data-en="💸 Expenses">💸 Gastos</h2>
+<div class="card">
+<input id="expenseName" data-pes="Descripción del gasto" data-pen="Expense description" placeholder="Descripción del gasto">
+<input id="expenseAmount" type="number" min="0.01" step="0.01" data-pes="Monto" data-pen="Amount" placeholder="Monto">
+<button class="full" onclick="addExpense()" data-es="Registrar gasto" data-en="Register expense">Registrar gasto</button>
+</div>
+<div class="card" id="expensesList"></div>
+</section>
+
+<section class="page" id="history">
+<h2 data-es="📋 Historial" data-en="📋 History">📋 Historial</h2>
+<div class="card" id="historyList"></div>
+<button class="full" onclick="exportData()" data-es="Exportar datos" data-en="Export data">Exportar datos</button>
+</section>
+
+</main>
+
+<nav class="bottom-nav">
+<button class="nav-btn active" data-go="home" onclick="go('home')"><span>🏠</span><b data-es="Inicio" data-en="Home">Inicio</b></button>
+<button class="nav-btn" data-go="sales" onclick="go('sales')"><span>💰</span><b data-es="Ventas" data-en="Sales">Ventas</b></button>
+<button class="nav-btn" data-go="stock" onclick="go('stock')"><span>📦</span><b>Stock</b></button>
+<button class="nav-btn" data-go="expenses" onclick="go('expenses')"><span>💸</span><b data-es="Gastos" data-en="Expenses">Gastos</b></button>
+<button class="nav-btn" data-go="history" onclick="go('history')"><span>📋</span><b data-es="Historial" data-en="History">Historial</b></button>
+</nav>
+
+<script>
+const $=id=>document.getElementById(id);
+const key="miniceo_v2";
+let data={
+sales:[],expenses:[],stock:[],
+history:[],goal:1000,lang:"es",light:false
+};
+try{
+const saved=JSON.parse(localStorage.getItem(key));
+if(saved)data={...data,...saved};
+}catch(e){}
+
+const money=n=>"$"+Number(n).toFixed(2);
+const tr=(es,en)=>data.lang==="es"?es:en;
+const tabs=["home","sales","stock","expenses","history"];
+let current=0;
+
+function save(){
+localStorage.setItem(key,JSON.stringify(data));
+render();
+}
+
+function go(page){
+current=tabs.indexOf(page);
+document.querySelectorAll(".page").forEach(p=>{
+p.classList.toggle("active",p.id===page);
+});
+document.querySelectorAll(".nav-btn").forEach(b=>{
+b.classList.toggle("active",b.dataset.go===page);
+});
+window.scrollTo(0,0);
+}
+
+let sx=0,sy=0;
+$("pages").addEventListener("touchstart",e=>{
+sx=e.touches[0].clientX;
+sy=e.touches[0].clientY;
+},{passive:true});
+
+$("pages").addEventListener("touchend",e=>{
+if(e.target.closest("input,select,button"))return;
+let dx=e.changedTouches[0].clientX-sx;
+let dy=e.changedTouches[0].clientY-sy;
+if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){
+let next=current+(dx<0?1:-1);
+if(next>=0&&next<tabs.length)go(tabs[next]);
+}
+},{passive:true});
+
+function log(type,name,amount){
+data.history.unshift({
+type,name,amount,date:new Date().toLocaleString()
+});
+}
+
+function addSale(){
+let name=$("saleName").value.trim();
+let product=$("saleProduct").value;
+let qty=Number($("saleQty").value);
+let price=Number($("saleAmount").value);
+if(!Number.isInteger(qty)||qty<1||price<=0){
+return alert(tr("Revisa la cantidad y el precio","Check quantity and price"));
+}
+if(product!==""){
+let p=data.stock.find(p=>p.id===product);
+if(!p||p.qty<qty)return alert(tr("Stock insuficiente","Not enough stock"));
+p.qty-=qty;
+name=name||p.name;
+}
+if(!name)name=tr("Venta","Sale");
+let amount=qty*price;
+data.sales.unshift({name,amount});
+log("sale",name,amount);
+$("saleName").value="";
+$("saleAmount").value="";
+$("saleQty").value=1;
+save();
+}
+
+function addExpense(){
+let name=$("expenseName").value.trim();
+let amount=Number($("expenseAmount").value);
+if(!name||amount<=0)return alert(tr("Completa los campos","Complete the fields"));
+data.expenses.unshift({name,amount});
+log("expense",name,amount);
+$("expenseName").value="";
+$("expenseAmount").value="";
+save();
+}
+
+function addProduct(){
+let name=$("productName").value.trim();
+let qty=Number($("productQty").value);
+if(!name||!Number.isInteger(qty)||qty<1)return alert(tr("Revisa los datos","Check your details"));
+let p=data.stock.find(p=>p.name.toLowerCase()===name.toLowerCase());
+if(p)p.qty+=qty;
+else data.stock.push({id:Date.now().toString(),name,qty});
+log("stock",name,qty);
+$("productName").value="";
+$("productQty").value="";
+save();
+}
+
+function restock(id){
+let p=data.stock.find(p=>p.id===id);
+if(!p)return;
+p.qty++;
+log("stock",p.name,1);
+save();
+}
+
+function saveGoal(){
+let n=Number($("goalInput").value);
+if(n>0){data.goal=n;save();}
+}
+
+function toggleTheme(){
+data.light=!data.light;
+save();
+}
+
+function toggleLang(){
+data.lang=data.lang==="es"?"en":"es";
+save();
+}
+
+function list(id,items,formatter){
+let box=$(id);
+box.replaceChildren();
+if(!items.length){
+let p=document.createElement("p");
+p.textContent=tr("Todavía no hay movimientos","No records yet");
+box.append(p);
+return;
+}
+items.forEach(item=>{
+let row=document.createElement("div");
+row.className="item";
+let name=document.createElement("div");
+name.textContent=item.name;
+let value=document.createElement("strong");
+value.textContent=formatter(item);
+row.append(name,value);
+if(id==="stockList"){
+let b=document.createElement("button");
+b.textContent="+1";
+b.onclick=()=>restock(item.id);
+row.append(b);
+}
+if(item.date){
+let date=document.createElement("small");
+date.textContent=item.date;
+name.append(document.createElement("br"),date);
+}
+box.append(row);
+});
+}
+
+function render(){
+document.body.classList.toggle("light",data.light);
+document.documentElement.lang=data.lang;
+$("lang").textContent=data.lang==="es"?"EN":"ES";
+
+document.querySelectorAll("[data-es]").forEach(e=>{
+e.textContent=e.dataset[data.lang];
+});
+document.querySelectorAll("[data-pes]").forEach(e=>{
+e.placeholder=data.lang==="es"?e.dataset.pes:e.dataset.pen;
+});
+
+let sales=data.sales.reduce((a,b)=>a+b.amount,0);
+let expenses=data.expenses.reduce((a,b)=>a+b.amount,0);
+let profit=sales-expenses;
+
+$("profit").textContent=money(profit);
+$("totalSales").textContent=money(sales);
+$("totalExpenses").textContent=money(expenses);
+$("totalProducts").textContent=data.stock.length;
+$("totalUnits").textContent=data.stock.reduce((a,b)=>a+b.qty,0);
+
+let max=Math.max(sales,expenses,1);
+$("salesBar").style.width=sales/max*100+"%";
+$("expensesBar").style.width=expenses/max*100+"%";
+
+let percent=Math.max(0,Math.min(100,profit/data.goal*100));
+$("goalBar").style.width=percent+"%";
+$("goalText").textContent=money(profit)+" / "+money(data.goal)+" · "+Math.round(percent)+"%";
+$("goalInput").value=data.goal;
+
+let select=$("saleProduct");
+let selected=select.value;
+select.replaceChildren(new Option(tr("Sin producto de inventario","No inventory product"),""));
+data.stock.forEach(p=>{
+select.add(new Option(p.name+" ("+p.qty+")",p.id));
+});
+if(data.stock.some(p=>p.id===selected))select.value=selected;
+
+list("salesList",data.sales,p=>money(p.amount));
+list("expensesList",data.expenses,p=>money(p.amount));
+list("stockList",data.stock,p=>p.qty+" "+tr("uds.","units"));
+list("historyList",data.history,p=>{
+if(p.type==="stock")return "📦 +"+p.amount;
+if(p.type==="sale")return "+"+money(p.amount);
+return "-"+money(p.amount);
+});
+}
+
+function exportData(){
+let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="MiniCEO-backup.json";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+render();
+</script>
+</body>
+</html>
